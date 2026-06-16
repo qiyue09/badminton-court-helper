@@ -6,12 +6,20 @@ backend/**/__pycache__/
 *.pyc
 
 # Environment variables
+.env
 backend/.env
 
+# Config files with credentials
+config.json
+badminton_booking/config.json
+backend/badminton_booking/config.json
+
 # Database
+*.db
 backend/data.db
 
 # Logs
+logs/
 backend/logs/*.log
 
 # Build output
@@ -25,6 +33,13 @@ build/
 *.swo
 .DS_Store
 
+# OS
+Thumbs.db
+
 # Testing
 coverage/
 .pytest_cache/
+
+# Temporary files
+*.tmp
+*.bak
