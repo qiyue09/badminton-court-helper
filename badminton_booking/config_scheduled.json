@@ -1,0 +1,30 @@
+{
+  "account": {
+    "username": "3124108068",
+    "password": "910159zheng"
+  },
+  "query": {
+    "date": "2026-03-15",
+    "service_id": "42",
+    "service_ids": ["42"],
+    "venues": ["场地9","场地10"],
+    "place_ids": [],
+    "time_slots": [],
+    "time_after": "14:00",
+    "time_before": "21:02"
+  },
+  "booking": {
+    "book_first": true,
+    "book_count": 2,
+    "allow_same_time": false,
+    "poll_interval": 1,
+    "max_attempts": 60
+  },
+  "notify": {
+    "smtp_host": "smtp.163.com",
+    "smtp_port": 465,
+    "sender_email": "toast09@163.com",
+    "password": "QRVKCVZBYHMCSKXM",
+    "to_email": "2841999305@qq.com"
+  }
+}

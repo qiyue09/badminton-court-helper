@@ -1,0 +1,22 @@
+{
+  "routes": [
+    {
+      "path": "/",
+      "src": "src/pages/PickupPage.tsx"
+    },
+    {
+      "path": "/plan",
+      "src": "src/pages/PlanPage.tsx"
+    }
+  ],
+  "components": [
+    {
+      "name": "PickupPage",
+      "src": "src/pages/PickupPage.tsx"
+    },
+    {
+      "name": "PlanPage",
+      "src": "src/pages/PlanPage.tsx"
+    }
+  ]
+}

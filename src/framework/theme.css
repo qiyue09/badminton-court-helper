@@ -1,0 +1,159 @@
+/* ========================================
+   校园羽毛球场地助手 · 视觉设计系统
+   ========================================
+   版本: 1.0
+   基础: 微信小程序风格 · 绿色主题
+   ======================================== */
+
+:root {
+  /* ----- 品牌色 ----- */
+  --color-brand-primary: #07C160;
+  --color-brand-primary-dark: #06AD56;
+  --color-brand-primary-light: #E8F8EE;
+  --color-brand-primary-bg: #F0FAF4;
+  --color-brand-primary-hover: #06C05A;
+  --color-brand-primary-pressed: #059A4C;
+
+  /* ----- 中性色 · 文字 ----- */
+  --color-text-primary: #1A1A2E;
+  --color-text-secondary: #666680;
+  --color-text-tertiary: #9999A8;
+  --color-text-disabled: #C0C0CC;
+  --color-text-inverse: #FFFFFF;
+  --color-text-link: #07C160;
+
+  /* ----- 中性色 · 表面 ----- */
+  --color-surface-primary: #FFFFFF;
+  --color-surface-secondary: #FAFAFA;
+  --color-surface-tertiary: #F5F5F5;
+  --color-surface-hover: #FAFAFA;
+  --color-surface-pressed: #F5F5F5;
+  --color-surface-card: #FFFFFF;
+  --color-surface-modal: #FFFFFF;
+  --color-surface-drawer: #FFFFFF;
+
+  /* ----- 中性色 · 边框 ----- */
+  --color-border-default: #F0F0F3;
+  --color-border-light: #F5F5F8;
+  --color-border-medium: #E8E8ED;
+  --color-border-focus: #07C160;
+  --color-divider: #F0F0F3;
+
+  /* ----- 语义色 ----- */
+  --color-status-success: #07C160;
+  --color-status-success-bg: #E8F8EE;
+  --color-status-warning: #FF6B35;
+  --color-status-warning-bg: #FFF3ED;
+  --color-status-danger: #E53935;
+  --color-status-danger-bg: #FDECEA;
+  --color-status-info: #3B82F6;
+  --color-status-info-bg: #EFF6FF;
+
+  /* ----- 背景层 ----- */
+  --color-bg-page: #F7F7F7;
+  --color-bg-overlay: rgba(0, 0, 0, 0.5);
+  --color-bg-overlay-light: rgba(0, 0, 0, 0.3);
+
+  /* ----- 阴影令牌 ----- */
+  --shadow-none: none;
+  --shadow-card: 0 2px 8px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-card-hover: 0 4px 16px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  --shadow-card-pressed: 0 1px 4px rgba(0,0,0,0.04);
+  --shadow-button: 0 2px 8px rgba(7,193,96,0.24);
+  --shadow-button-danger: 0 2px 8px rgba(229,57,53,0.24);
+  --shadow-drawer: 0 -4px 24px rgba(0,0,0,0.08);
+  --shadow-modal: 0 8px 32px rgba(0,0,0,0.12);
+  --shadow-popover: 0 4px 16px rgba(0,0,0,0.12);
+  --shadow-toast: 0 4px 12px rgba(0,0,0,0.1);
+
+  /* ----- 圆角令牌 ----- */
+  --radius-none: 0;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  /* ----- 间距令牌 (4px 基准) ----- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* ----- 字体大小与字重 ----- */
+  --font-size-display: 22px;
+  --font-size-page-title: 18px;
+  --font-size-section-title: 16px;
+  --font-size-body-lg: 16px;
+  --font-size-body: 14px;
+  --font-size-caption: 12px;
+  --font-size-tiny: 10px;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* ----- 行高 ----- */
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.4;
+  --line-height-relaxed: 1.6;
+
+  /* ----- 过渡动画 ----- */
+  --transition-fast: 150ms;
+  --transition-normal: 200ms;
+  --transition-slow: 300ms;
+  --transition-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ----- z-index 层级 ----- */
+  --z-content: 1;
+  --z-sticky: 10;
+  --z-overlay: 50;
+  --z-drawer: 60;
+  --z-modal: 70;
+  --z-toast: 80;
+  --z-popover: 90;
+}
+
+/* ----- 工具类：基于设计令牌的通用样式 ----- */
+.card-base {
+  background-color: var(--color-surface-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow var(--transition-fast) var(--transition-ease),
+              transform var(--transition-fast) var(--transition-ease);
+}
+
+.card-base:active {
+  box-shadow: var(--shadow-card-pressed);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 24px;
+  background-color: var(--color-brand-primary);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+  box-shadow: var(--shadow-button);
+  transition: all var(--transition-fast) var(--transition-ease);
+  border: none;
+  cursor: pointer;
+}
+
+.btn-primary:active {
+  background-color: var(--color-brand-primary-pressed);
+  transform: scale(0.98);
+}

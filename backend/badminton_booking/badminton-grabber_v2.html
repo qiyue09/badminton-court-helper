@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>羽球快抢 - 智能场地帮抢系统</title>
+<script src="https://modao.cc/agent-py/static/source/js/tailwindcss.js"></script>
+<script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.js"></script>
+<style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background-color: #e8ecf1;
+        }
+
+        /* 页面切换动画 */
+        .page {
+            transition: opacity 0.35s ease, transform 0.35s ease;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        .page-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px);
+        }
+
+        /* 阶段切换动画 */
+        .stage-enter {
+            animation: stageIn 0.4s ease forwards;
+        }
+        .stage-leave {
+            animation: stageOut 0.3s ease forwards;
+        }
+        @keyframes stageIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes stageOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-8px); }
+        }
+
+        /* 隐藏滚动条但保留功能 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 呼吸灯动画 */
+        @keyframes breathe {
+            0%, 100% { opacity: 0.4; transform: scale(0.85); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+        .breathe-dot {
+            animation: breathe 1.8s ease-in-out infinite;
+        }
+
+        /* 绿色主色调统一样式 */
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+            transition: all 0.25s ease;
+        }
+        .btn-primary:active {
+            transform: scale(0.96);
+        }
+        .btn-danger {
+            background: #ef4444;
+            transition: all 0.25s ease;
+        }
+        .btn-danger:active {
+            transform: scale(0.96);
+        }
+
+        /* 自定义 select 箭头 */
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+            appearance: none;
+        }
+
+        /* 日志区域样式 */
+        #log-area {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+<!-- 移动端容器 -->
+<div class="relative w-[375px] h-[812px] bg-[#f5f7fa] rounded-[40px] overflow-hidden shadow-2xl border-[8px] border-[#dce0e6]">
+<!-- ============ 页面 1: 介绍页（浅色系） ============ -->
+<div class="page flex flex-col items-center justify-center p-8 text-center" id="page-home">
+<!-- 装饰 -->
+<div class="absolute inset-0 pointer-events-none">
+<div class="absolute top-16 left-8 w-28 h-28 bg-[#10b981]/10 rounded-full blur-[70px]"></div>
+<div class="absolute bottom-24 right-6 w-28 h-28 bg-[#3b82f6]/10 rounded-full blur-[70px]"></div>
+</div>
+<div class="z-10 mt-10">
+<!-- LOGO -->
+<div class="w-20 h-20 bg-gradient-to-br from-[#10b981] to-[#34d399] rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg shadow-[#10b981]/20 rotate-12">
+<iconify-icon class="text-white text-5xl" icon="solar:badminton-bold"></iconify-icon>
+</div>
+<h1 class="text-4xl font-bold tracking-tight text-[#1e293b] mb-1">羽球快抢 <span class="text-[#10b981]">PRO</span></h1>
+<p class="text-[#64748b] text-sm mb-10 tracking-widest">Smart Court Booking System</p>
+<!-- 特性列表 -->
+<div class="space-y-3 mb-12">
+<div class="flex items-center space-x-3 text-left bg-white p-3.5 rounded-xl shadow-sm border border-[#e8ecf1]">
+<iconify-icon class="text-[#10b981] text-xl shrink-0" icon="solar:bolt-circle-bold"></iconify-icon>
+<span class="text-sm text-[#475569]">毫秒级锁定，快人一步</span>
+</div>
+<div class="flex items-center space-x-3 text-left bg-white p-3.5 rounded-xl shadow-sm border border-[#e8ecf1]">
+<iconify-icon class="text-[#10b981] text-xl shrink-0" icon="solar:shield-check-bold"></iconify-icon>
+<span class="text-sm text-[#475569]">智能防封，全自动监控</span>
+</div>
+<div class="flex items-center space-x-3 text-left bg-white p-3.5 rounded-xl shadow-sm border border-[#e8ecf1]">
+<iconify-icon class="text-[#10b981] text-xl shrink-0" icon="solar:ghost-bold"></iconify-icon>
+<span class="text-sm text-[#475569]">隐身模式，告别手慢无</span>
+</div>
+</div>
+<button class="btn-primary w-full py-4 rounded-2xl font-bold text-lg flex items-center justify-center space-x-2 text-white shadow-lg shadow-[#10b981]/25" onclick="switchPage('page-app')">
+<span>开始抢场</span>
+<iconify-icon class="text-xl" icon="solar:arrow-right-up-bold"></iconify-icon>
+</button>
+</div>
+<div class="absolute bottom-10 text-xs text-[#94a3b8] tracking-widest">
+                羽球快抢 v2.0 · 极简版
+            </div>
+</div>
+<!-- ============ 页面 2: 抢场应用页 ============ -->
+<div class="page page-hidden bg-[#f5f7fa] flex flex-col" id="page-app">
+<!-- 顶部导航 -->
+<div class="flex items-center justify-between px-5 pt-12 pb-3 shrink-0">
+<button class="text-[#64748b] hover:text-[#1e293b] p-1 -ml-1" onclick="switchPage('page-home')">
+<iconify-icon class="text-2xl" icon="solar:alt-arrow-left-linear"></iconify-icon>
+</button>
+<h2 class="text-base font-semibold text-[#1e293b]">抢场任务</h2>
+<div class="w-6 h-6 rounded-full bg-[#10b981]/15 flex items-center justify-center">
+<div class="w-2 h-2 rounded-full bg-[#10b981] animate-pulse"></div>
+</div>
+</div>
+<!-- ======= 阶段 1: 设置界面（初始状态） ======= -->
+<div class="flex-1 overflow-y-auto no-scrollbar px-4 py-2 space-y-2.5" id="settings-stage">
+<!-- 1. 时间设置卡片（紧凑） -->
+<div class="bg-white rounded-2xl px-3.5 py-3 shadow-sm border border-[#eef1f5] space-y-2">
+<div class="flex items-center space-x-1.5 text-[#10b981]">
+<iconify-icon class="text-base" icon="solar:calendar-minimalistic-bold"></iconify-icon>
+<span class="text-[11px] font-semibold text-[#475569]">时间设置</span>
+</div>
+<div>
+<label class="text-[10px] text-[#94a3b8] ml-1">预定日期</label>
+<input class="w-full bg-[#f8fafc] border border-[#e2e8f0] rounded-xl px-3.5 py-2.5 text-sm text-[#1e293b] focus:outline-none focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/20 transition-colors" id="grab-date" type="date" value="2026-06-08"/>
+</div>
+<div class="grid grid-cols-2 gap-2.5">
+<div>
+<label class="text-[10px] text-[#94a3b8] ml-1">开始时间</label>
+<input class="w-full bg-[#f8fafc] border border-[#e2e8f0] rounded-xl px-3.5 py-2.5 text-sm text-[#1e293b] focus:outline-none focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/20 transition-colors" type="time" value="18:00"/>
+</div>
+<div>
+<label class="text-[10px] text-[#94a3b8] ml-1">结束时间</label>
+<input class="w-full bg-[#f8fafc] border border-[#e2e8f0] rounded-xl px-3.5 py-2.5 text-sm text-[#1e293b] focus:outline-none focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/20 transition-colors" type="time" value="20:00"/>
+</div>
+</div>
+</div>
+<!-- 2. 场地选择卡片（紧凑） -->
+<div class="bg-white rounded-2xl px-3.5 py-3 shadow-sm border border-[#eef1f5] space-y-2">
+<div class="flex items-center space-x-1.5 text-[#10b981]">
+<iconify-icon class="text-base" icon="solar:map-point-bold"></iconify-icon>
+<span class="text-[11px] font-semibold text-[#475569]">场地选择</span>
+</div>
+<select class="w-full bg-[#f8fafc] border border-[#e2e8f0] rounded-xl px-3.5 py-2.5 text-sm text-[#1e293b] focus:outline-none focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/20 transition-colors" id="select-venue" onchange="updateRegions()">
+<option disabled="" selected="" value="">选择场馆</option>
+<option value="A">奥体中心羽毛球馆</option>
+<option value="B">星火体育竞技场</option>
+<option value="C">城市公园羽毛球馆</option>
+</select>
+<select class="w-full bg-[#f8fafc] border border-[#e2e8f0] rounded-xl px-3.5 py-2.5 text-sm text-[#1e293b] focus:outline-none focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/20 transition-colors" disabled="" id="select-region" onchange="updateCourts()">
+<option disabled="" selected="" value="">选择区域</option>
+</select>
+<select class="w-full bg-[#f8fafc] border border-[#e2e8f0] rounded-xl px-3.5 py-2.5 text-sm text-[#1e293b] focus:outline-none focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/20 transition-colors" disabled="" id="select-court">
+<option disabled="" selected="" value="">选择具体场号</option>
+</select>
+</div>
+<!-- 3. 账号信息卡片（紧凑） -->
+<div class="bg-white rounded-2xl px-3.5 py-3 shadow-sm border border-[#eef1f5] space-y-2">
+<div class="flex items-center space-x-1.5 text-[#10b981]">
+<iconify-icon class="text-base" icon="solar:user-circle-bold"></iconify-icon>
+<span class="text-[11px] font-semibold text-[#475569]">凭据信息</span>
+</div>
+<input class="w-full bg-[#f8fafc] border border-[#e2e8f0] rounded-xl px-3.5 py-2.5 text-sm text-[#1e293b] placeholder-[#94a3b8] focus:outline-none focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/20 transition-colors" id="account-input" placeholder="手机号 / 账号" type="text"/>
+<input class="w-full bg-[#f8fafc] border border-[#e2e8f0] rounded-xl px-3.5 py-2.5 text-sm text-[#1e293b] placeholder-[#94a3b8] focus:outline-none focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981]/20 transition-colors" id="password-input" placeholder="登录密码" type="password"/>
+</div>
+</div>
+<!-- ======= 阶段 2: 监控界面（初始隐藏，点击后展示） ======= -->
+<div class="hidden flex-1 overflow-y-auto no-scrollbar px-4 py-2 space-y-3" id="monitoring-stage">
+<!-- 已设置信息摘要卡片 -->
+<div class="bg-white rounded-2xl px-4 py-3.5 shadow-sm border border-[#eef1f5]">
+<div class="flex items-center space-x-1.5 mb-2.5">
+<iconify-icon class="text-[#10b981] text-base" icon="solar:clipboard-check-bold"></iconify-icon>
+<span class="text-[11px] font-semibold text-[#475569]">已设置信息摘要</span>
+</div>
+<div class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+<div>
+<span class="text-[#94a3b8]">日期：</span>
+<span class="text-[#1e293b] font-medium" id="summary-date">2026-06-08</span>
+</div>
+<div>
+<span class="text-[#94a3b8]">时间：</span>
+<span class="text-[#1e293b] font-medium" id="summary-time">18:00-20:00</span>
+</div>
+<div class="col-span-2">
+<span class="text-[#94a3b8]">场地：</span>
+<span class="text-[#1e293b] font-medium" id="summary-venue">奥体中心羽毛球馆 - 一楼东区 - 1号场 (VIP)</span>
+</div>
+<div class="col-span-2">
+<span class="text-[#94a3b8]">账号：</span>
+<span class="text-[#1e293b] font-medium" id="summary-account">138****1234</span>
+</div>
+</div>
+</div>
+<!-- 监控中心面板 -->
+<div class="bg-white rounded-2xl px-4 py-3.5 shadow-sm border border-[#eef1f5] space-y-3">
+<!-- 监控状态行 -->
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<div class="w-2.5 h-2.5 rounded-full bg-[#10b981] breathe-dot"></div>
+<span class="text-sm font-semibold text-[#1e293b]">监控运行中</span>
+</div>
+<span class="text-[10px] bg-[#10b981]/10 text-[#10b981] px-2.5 py-0.5 rounded-full font-medium">在线</span>
+</div>
+<!-- 倒计时 + 轮次 -->
+<div class="grid grid-cols-2 gap-3">
+<div class="bg-[#f1f5f9] rounded-xl px-3.5 py-3">
+<p class="text-[10px] text-[#94a3b8] mb-0.5">下次检测倒计时</p>
+<p class="text-2xl font-bold text-[#1e293b] tabular-nums" id="countdown">00.00s</p>
+</div>
+<div class="bg-[#f1f5f9] rounded-xl px-3.5 py-3">
+<p class="text-[10px] text-[#94a3b8] mb-0.5">已检测轮次</p>
+<p class="text-2xl font-bold text-[#1e293b]" id="rounds">0</p>
+</div>
+</div>
+<!-- 最近检测结果 -->
+<div class="bg-[#f1f5f9] rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+<span class="text-xs text-[#64748b]">最近检测结果</span>
+<span class="text-xs font-medium text-[#94a3b8] flex items-center space-x-1" id="last-result">
+<iconify-icon class="text-sm" icon="solar:clock-circle-linear"></iconify-icon>
+<span>等待首次检测...</span>
+</span>
+</div>
+<!-- 滚动日志 -->
+<div>
+<p class="text-[10px] text-[#94a3b8] mb-1.5 font-medium">实时日志</p>
+<div class="bg-[#f8fafc] rounded-xl p-3 h-[120px] overflow-y-auto text-[11px] text-[#64748b] space-y-1.5 no-scrollbar font-mono leading-relaxed" id="log-area">
+<div class="text-[#94a3b8]">[等待任务启动...]</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 底部操作栏 -->
+<div class="shrink-0 px-4 py-3 bg-[#f5f7fa] border-t border-[#e8ecf1]">
+<button class="btn-primary w-full py-3.5 rounded-2xl font-bold text-base flex items-center justify-center space-x-2 text-white shadow-lg shadow-[#10b981]/20" id="btn-monitor" onclick="toggleMonitor()">
+<iconify-icon class="text-xl" icon="solar:play-circle-bold" id="btn-icon"></iconify-icon>
+<span id="btn-text">开始监控抢场</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+        // ====================== 页面切换逻辑 ======================
+        function switchPage(pageId) {
+            ['page-home', 'page-app'].forEach(id => {
+                const el = document.getElementById(id);
+                if (id === pageId) {
+                    el.classList.remove('page-hidden');
+                } else {
+                    el.classList.add('page-hidden');
+                }
+            });
+        }
+
+        // ====================== 三级联动数据 ======================
+        const venueData = {
+            'A': {
+                name: '奥体中心羽毛球馆',
+                regions: {
+                    'A1': { name: '一楼东区', courts: ['1号场 (VIP)', '2号场', '3号场', '4号场'] },
+                    'A2': { name: '二楼西区', courts: ['11号场', '12号场', '13号场'] }
+                }
+            },
+            'B': {
+                name: '星火体育竞技场',
+                regions: {
+                    'B1': { name: '综合竞技区', courts: ['A区-1', 'A区-2', 'B区-1', 'B区-2'] },
+                    'B2': { name: '私人包场区', courts: ['S1', 'S2'] }
+                }
+            },
+            'C': {
+                name: '城市公园羽毛球馆',
+                regions: {
+                    'C1': { name: '露天改造区', courts: ['1号场', '2号场', '3号场', '4号场', '5号场', '6号场'] }
+                }
+            }
+        };
+
+        function updateRegions() {
+            const venueId = document.getElementById('select-venue').value;
+            const regionSelect = document.getElementById('select-region');
+            const courtSelect = document.getElementById('select-court');
+
+            regionSelect.innerHTML = '<option value="" disabled selected>选择区域</option>';
+            courtSelect.innerHTML = '<option value="" disabled selected>选择具体场号</option>';
+            courtSelect.disabled = true;
+
+            if (venueId && venueData[venueId]) {
+                const regions = venueData[venueId].regions;
+                for (let key in regions) {
+                    const opt = document.createElement('option');
+                    opt.value = key;
+                    opt.textContent = regions[key].name;
+                    regionSelect.appendChild(opt);
+                }
+                regionSelect.disabled = false;
+            }
+        }
+
+        function updateCourts() {
+            const venueId = document.getElementById('select-venue').value;
+            const regionId = document.getElementById('select-region').value;
+            const courtSelect = document.getElementById('select-court');
+
+            courtSelect.innerHTML = '<option value="" disabled selected>选择具体场号</option>';
+
+            if (venueId && regionId && venueData[venueId].regions[regionId]) {
+                const courts = venueData[venueId].regions[regionId].courts;
+                courts.forEach(court => {
+                    const opt = document.createElement('option');
+                    opt.value = court;
+                    opt.textContent = court;
+                    courtSelect.appendChild(opt);
+                });
+                courtSelect.disabled = false;
+            }
+        }
+
+        // ====================== 获取摘要信息 ======================
+        function getSummaryData() {
+            const date = document.getElementById('grab-date').value || '未设置';
+            const startTime = document.querySelector('#settings-stage input[type="time"]:first-of-type')?.value || '??';
+            const endTime = document.querySelectorAll('#settings-stage input[type="time"]')[1]?.value || '??';
+            const venue = document.getElementById('select-venue');
+            const region = document.getElementById('select-region');
+            const court = document.getElementById('select-court');
+            const account = document.getElementById('account-input')?.value || '未填写';
+
+            const venueName = venue.options[venue.selectedIndex]?.text || '未选择';
+            const regionName = region.options[region.selectedIndex]?.text || '';
+            const courtName = court.options[court.selectedIndex]?.text || '';
+
+            let venueText = venueName;
+            if (regionName) venueText += ' - ' + regionName;
+            if (courtName) venueText += ' - ' + courtName;
+
+            let accountDisplay = account;
+            if (account && account.length > 6) {
+                accountDisplay = account.slice(0, 3) + '****' + account.slice(-4);
+            }
+
+            return {
+                date: date,
+                time: startTime + '-' + endTime,
+                venue: venueText,
+                account: accountDisplay
+            };
+        }
+
+        // ====================== 两阶段切换逻辑 ======================
+        let isMonitoring = false;
+        let monitorInterval = null;
+        let countdownValue = 5.00;
+        let roundCount = 0;
+
+        function toggleMonitor() {
+            const settingsStage = document.getElementById('settings-stage');
+            const monitoringStage = document.getElementById('monitoring-stage');
+            const btn = document.getElementById('btn-monitor');
+            const btnText = document.getElementById('btn-text');
+            const btnIcon = document.getElementById('btn-icon');
+
+            if (!isMonitoring) {
+                // ===== 从阶段1 切换到 阶段2 =====
+                // 先填充摘要信息
+                const data = getSummaryData();
+                document.getElementById('summary-date').innerText = data.date;
+                document.getElementById('summary-time').innerText = data.time;
+                document.getElementById('summary-venue').innerText = data.venue;
+                document.getElementById('summary-account').innerText = data.account;
+
+                // 切换显示
+                settingsStage.classList.add('hidden');
+                monitoringStage.classList.remove('hidden');
+                monitoringStage.classList.add('stage-enter');
+
+                // 切换按钮样式
+                btn.className = 'btn-danger w-full py-3.5 rounded-2xl font-bold text-base flex items-center justify-center space-x-2 text-white shadow-lg shadow-red-500/20';
+                btnIcon.setAttribute('icon', 'solar:stop-circle-bold');
+                btnText.innerText = '停止监控';
+
+                // 重置监控状态
+                countdownValue = 5.00;
+                roundCount = 0;
+                document.getElementById('countdown').innerText = '05.00s';
+                document.getElementById('rounds').innerText = '0';
+                document.getElementById('last-result').innerHTML = '<iconify-icon icon="solar:clock-circle-linear" class="text-sm"></iconify-icon><span>等待首次检测...</span>';
+                document.getElementById('log-area').innerHTML = '<div class="text-[#94a3b8]">[正在启动监控...]</div>';
+
+                isMonitoring = true;
+                addLog('监控任务已启动，正在连接服务器...');
+                setTimeout(() => addLog('网络环境检测通过 ✓'), 600);
+                setTimeout(() => addLog('开始监控：' + data.date + ' ' + data.time + ' | ' + data.venue), 1200);
+                startSimulation();
+
+            } else {
+                // ===== 从阶段2 切换回 阶段1 =====
+                isMonitoring = false;
+                stopSimulation();
+
+                monitoringStage.classList.add('hidden');
+                monitoringStage.classList.remove('stage-enter');
+                settingsStage.classList.remove('hidden');
+
+                btn.className = 'btn-primary w-full py-3.5 rounded-2xl font-bold text-base flex items-center justify-center space-x-2 text-white shadow-lg shadow-[#10b981]/20';
+                btnIcon.setAttribute('icon', 'solar:play-circle-bold');
+                btnText.innerText = '开始监控抢场';
+
+                addLog('监控已停止。');
+            }
+        }
+
+        // ====================== 监控模拟逻辑 ======================
+        function addLog(msg) {
+            const logArea = document.getElementById('log-area');
+            const time = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const div = document.createElement('div');
+            div.innerHTML = '<span class="text-[#94a3b8]">[' + time + ']</span> ' + msg;
+            logArea.appendChild(div);
+            logArea.scrollTop = logArea.scrollHeight;
+
+            // 限制日志行数
+            while (logArea.children.length > 50) {
+                logArea.removeChild(logArea.firstChild);
+            }
+        }
+
+        function startSimulation() {
+            monitorInterval = setInterval(() => {
+                countdownValue -= 0.05;
+                if (countdownValue <= 0) {
+                    roundCount++;
+                    document.getElementById('rounds').innerText = roundCount;
+                    countdownValue = 5.00;
+
+                    // 随机检测结果
+                    const isOpen = Math.random() < 0.15;
+                    const msg = isOpen ? '名额已开放！正在尝试锁定...' : '名额暂未开放';
+                    const resultIcon = isOpen ? 'solar:check-circle-bold' : 'solar:clock-circle-linear';
+                    const resultColor = isOpen ? '#10b981' : '#94a3b8';
+
+                    document.getElementById('last-result').innerHTML =
+                        '<iconify-icon icon="' + resultIcon + '" class="text-sm" style="color:' + resultColor + '"></iconify-icon>' +
+                        '<span style="color:' + resultColor + '">' + (isOpen ? '已开放！' : '未开放') + '</span>';
+
+                    // 获取摘要中的场地信息用于日志
+                    const venueText = document.getElementById('summary-venue').innerText;
+                    const dateText = document.getElementById('summary-date').innerText;
+                    const timeText = document.getElementById('summary-time').innerText;
+
+                    addLog('第 ' + roundCount + ' 轮检查：' + dateText + ' ' + timeText + ' | ' + venueText + ' → ' + msg);
+                }
+
+                document.getElementById('countdown').innerText = countdownValue.toFixed(2) + 's';
+            }, 50);
+        }
+
+        function stopSimulation() {
+            if (monitorInterval) {
+                clearInterval(monitorInterval);
+                monitorInterval = null;
+            }
+            document.getElementById('countdown').innerText = '00.00s';
+        }
+    </script>
+</body>
+</html>
